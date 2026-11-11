@@ -39,6 +39,7 @@ import {
   extractPromptFromJob,
   formatCronTimestamp,
   pinnedThreadId,
+  readGuardScript,
 } from "../cronDisplay";
 import styles from "../index.module.less";
 import {
@@ -146,6 +147,11 @@ export function CronJobCard({
       : taskType === "script"
       ? t("cronJobs.form.taskTypeScriptShort")
       : t("cronJobs.form.taskTypeAgent");
+  const hasGuard = Boolean(
+    readGuardScript((job.meta as Record<string, unknown> | undefined) ?? {})
+      .path,
+  );
+  const hasSupervisor = (job.schedule?.cron || "").trim() === "supervisor";
 
   const moreMenuItems: MenuProps["items"] = [
     {
@@ -195,6 +201,15 @@ export function CronJobCard({
             >
               {statusLabel}
             </OctopCardState>
+            {hasSupervisor ? (
+              <OctopCardState>
+                {t("cronJobs.form.scheduleModeSupervisor")}
+              </OctopCardState>
+            ) : hasGuard ? (
+              <OctopCardState>
+                {t("cronJobs.form.sectionScript")}
+              </OctopCardState>
+            ) : null}
           </OctopCardNameRow>
           <OctopCardId
             value={job.id}
